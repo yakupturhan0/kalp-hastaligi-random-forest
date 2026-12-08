@@ -1,10 +1,10 @@
-# Kalp Hastalığı Tahmini — Rassal Orman Sınıflandırma (Random Forest Classification)
+# Kalp Hastalığı Sınıflandırması — Rassal Orman Sınıflandırma (Random Forest Classification)
 
 **Öğrenci:** Yakup Turhan · **Kategori:** Sınıflandırma · **Algoritma:** Rassal Orman Sınıflandırma
 
-🌐 **Canlı uygulama:** https://kalp-hastaligi-tahmin.streamlit.app
+🌐 **Canlı uygulama:** https://kalp-hastaligi-siniflandirma.streamlit.app
 
-Bu projede hastaların klinik verilerinden **kalp hastalığı olup olmadığını** tahmin eden bir
+Bu projede hastaların klinik verilerinden **kalp hastası** veya **sağlıklı** olarak sınıflandıran bir
 **Rassal Orman Sınıflandırma (Random Forest Classification)** modeli geliştirilmektedir.
 Proje 4 hafta sürecek ve ilerleme her hafta bu README'de güncellenecektir.
 
@@ -65,8 +65,7 @@ kalp-hastaligi-random-forest/
 │   └── processed/        # Temizlenmiş veri
 ├── notebooks/
 │   ├── 01_eda.ipynb             # Keşifsel veri analizi
-│   ├── 02_preprocessing.ipynb   # Ön işleme
-│   └── 03_modeling.ipynb        # Model eğitimi ve değerlendirme
+│   └── 02_model.ipynb           # Sınıflandırma modeli ve test değerlendirmesi
 ├── src/
 │   ├── preprocess.py     # Veri temizleme ve dönüştürme
 │   ├── train.py          # Model eğitimi
@@ -112,7 +111,7 @@ Eğitilmiş model, tarayıcıda açılan basit bir arayüzle kullanılabilir:
 
 - Hasta bilgileri (yaş, tansiyon, kolesterol, göğüs ağrısı tipi vb.) elle girilebilir.
 - **🎲 Rastgele hasta oluştur:** Gerçekçi aralıklarda rastgele değerler üretir.
-- **📋 Veri setinden gerçek hasta seç:** Modelin eğitimde hiç görmediği test verisinden bir hasta seçer ve modelin tahminini **gerçek sonuçla** karşılaştırır.
+- **📋 Veri setinden gerçek hasta seç:** Modelin eğitimde hiç görmediği test verisinden bir hasta seçer ve modelin atadığı sınıfı **gerçek sınıfla** karşılaştırır.
 - Sonuç olarak kalp hastalığı olasılığı, risk durumu ve modelin en çok önem verdiği özellikler gösterilir.
 
 Ayrıntılı görev listesi: [docs/PLAN.md](docs/PLAN.md)
@@ -124,7 +123,7 @@ Ayrıntılı görev listesi: [docs/PLAN.md](docs/PLAN.md)
 |---|---|---|
 | 1 | Repo kurulumu, veri seti, keşifsel veri analizi (EDA) | ✅ Tamamlandı |
 | 2 | Ön işleme, temel modeller, ilk Rassal Orman | ✅ Tamamlandı |
-| 3 | Hiperparametre ayarı, değerlendirme, özellik önemi | ⚪ Bekliyor |
+| 3 | Hiperparametre ayarı, değerlendirme, özellik önemi | ✅ Tamamlandı |
 | 4 | Streamlit arayüzü, raporlama, sunum | ✅ Tamamlandı |
 
 ## 🔍 Veri Analizi Bulguları (EDA)
@@ -150,6 +149,50 @@ Ayrıntılar: [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb)
   Bu sayede bu adımlar **sadece eğitim verisinden öğrenilir**; test verisi modele hiçbir şekilde sızmaz.
 - Model karşılaştırması eğitim verisinde **5 katlı çapraz doğrulama** ile yapıldı; test verisi yalnızca son değerlendirmede kullanıldı.
 
+## 🧪 Sınıflandırma ve Test Değerlendirmesi
+
+Ayrıntılar ve tüm çıktılar: [`notebooks/02_model.ipynb`](notebooks/02_model.ipynb)
+
+**Problem tipi:** İkili sınıflandırma. Model her hastayı iki sınıftan birine atar: **1 = kalp hastası**, **0 = sağlıklı**.
+Çıktı sürekli bir sayı değil bir **sınıf etiketi** olduğu için problem regresyon değil sınıflandırmadır.
+
+**Değerlendirme yöntemi:**
+1. Veri %80 eğitim (734 hasta) / %20 test (184 hasta) olarak ayrıldı (`stratify` ile).
+2. Eğitim verisinde **5 katlı çapraz doğrulama** yapıldı: Accuracy 0.856 ± 0.030, ROC-AUC 0.928 ± 0.025 → model kararlı.
+3. Model tüm eğitim verisiyle eğitildi ve **hiç görmediği test verisinde** değerlendirildi.
+
+**Test verisi – sınıflandırma raporu (Rassal Orman):**
+
+| Sınıf | Precision | Recall | F1-Score | Support |
+|---|---|---|---|---|
+| Sağlıklı (0) | 0.886 | 0.854 | 0.870 | 82 |
+| Hasta (1) | 0.886 | 0.912 | 0.899 | 102 |
+| **Accuracy** | | | **0.886** | 184 |
+
+**Karmaşıklık matrisi yorumu:** 184 test hastasının 163'ü doğru sınıflandırıldı.
+70 Doğru Negatif, 93 Doğru Pozitif, 12 Yanlış Pozitif (sağlıklıya "hasta"), **9 Yanlış Negatif** (hastaya "sağlıklı" — en tehlikeli hata).
+
+**Aşırı öğrenme kontrolü:** Varsayılan Rassal Orman eğitimde %100, testte %88.6 başarı gösterdi.
+
+### Hiperparametre ayarı (GridSearchCV)
+
+36 parametre kombinasyonu eğitim verisinde 5 katlı çapraz doğrulama ile denendi (skor: ROC-AUC).
+En iyi parametreler: `max_depth=5`, `max_features="sqrt"`, `min_samples_leaf=2`, `n_estimators=100`.
+
+| Metrik (test) | Varsayılan RF | Ayarlı RF |
+|---|---|---|
+| Accuracy | 0.886 | 0.886 |
+| Precision | 0.886 | 0.879 |
+| **Recall** | 0.912 | **0.922** |
+| F1-Score | 0.899 | 0.900 |
+| ROC-AUC | 0.931 | 0.932 |
+| Eğitim Accuracy | 1.000 | 0.895 |
+
+Ağaç derinliği sınırlandığı için **eğitim–test farkı 11.4 puandan 1 puana indi** (ezber azaldı) ve
+**kaçırılan hasta sayısı 9'dan 8'e düştü**. Doğruluk aynı kalırken model daha genellenebilir hale geldi.
+
+![Test karmaşıklık matrisi](reports/figures/test_karmasiklik_matrisi.png)
+
 ## 📈 Sonuçlar
 
 Test verisi (184 hasta) üzerindeki sonuçlar:
@@ -162,7 +205,7 @@ Test verisi (184 hasta) üzerindeki sonuçlar:
 
 ### Karmaşıklık Matrisi (Rassal Orman)
 
-| | Tahmin: Sağlıklı | Tahmin: Hasta |
+| | Model: Sağlıklı | Model: Hasta |
 |---|---|---|
 | **Gerçek: Sağlıklı** | 70 | 12 |
 | **Gerçek: Hasta** | 9 | 93 |

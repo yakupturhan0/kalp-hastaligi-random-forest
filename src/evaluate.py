@@ -29,7 +29,7 @@ def compute_metrics(model, X_test, y_test):
     """
     Test verisi üzerinde metrikleri hesaplar.
 
-    - Accuracy : Doğru tahminlerin oranı
+    - Accuracy : Doğru sınıflandırılan örneklerin oranı
     - Precision: "Hasta" dediklerimizin ne kadarı gerçekten hasta?
     - Recall   : Gerçek hastaların ne kadarını yakalayabildik?  <- Sağlıkta en önemlisi
     - F1       : Precision ve Recall'un dengeli ortalaması
@@ -56,7 +56,7 @@ def plot_confusion_matrix(model, X_test, y_test, name="rassal_orman"):
         cmap="Blues", ax=ax,
     )
     ax.set_title("Karmaşıklık Matrisi")
-    ax.set_xlabel("Tahmin")
+    ax.set_xlabel("Modelin atadığı sınıf")
     ax.set_ylabel("Gerçek")
     fig.tight_layout()
     path = FIG_DIR / f"karmasiklik_matrisi_{name}.png"
@@ -71,7 +71,7 @@ def plot_roc_curves(models, X_test, y_test):
     fig, ax = plt.subplots(figsize=(6, 5))
     for name, model in models.items():
         RocCurveDisplay.from_estimator(model, X_test, y_test, name=name, ax=ax)
-    ax.plot([0, 1], [0, 1], "k--", linewidth=1, label="Rastgele tahmin")
+    ax.plot([0, 1], [0, 1], "k--", linewidth=1, label="Rastgele sınıflandırıcı")
     ax.set_title("ROC Eğrileri")
     ax.legend(loc="lower right")
     fig.tight_layout()

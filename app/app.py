@@ -1,11 +1,11 @@
 """
-Kalp Hastalığı Risk Tahmini — Streamlit arayüzü
+Kalp Hastalığı Risk Sınıflandırması — Streamlit arayüzü
 
 Çalıştırma (proje ana klasöründe):
     streamlit run app/app.py
 
 Kullanıcı hasta bilgilerini girer (veya rastgele hasta oluşturur),
-eğitilmiş Rassal Orman modeli kalp hastalığı olasılığını tahmin eder.
+eğitilmiş Rassal Orman modeli hastayı 'kalp hastası' veya 'sağlıklı' sınıfına atar.
 """
 
 import sys
@@ -117,7 +117,7 @@ def real_patient():
 # ---------------------------------------------------------------------------
 # Sayfa
 # ---------------------------------------------------------------------------
-st.set_page_config(page_title="Kalp Hastalığı Risk Tahmini", page_icon="🫀", layout="wide")
+st.set_page_config(page_title="Kalp Hastalığı Risk Sınıflandırması", page_icon="🫀", layout="wide")
 
 # Varsayılan form değerleri (ilk açılışta)
 if "age" not in st.session_state:
@@ -128,7 +128,7 @@ if "age" not in st.session_state:
     })
     st.session_state.true_label = None
 
-st.title("🫀 Kalp Hastalığı Risk Tahmini")
+st.title("🫀 Kalp Hastalığı Risk Sınıflandırması")
 st.caption("Rassal Orman Sınıflandırma (Random Forest Classification) · Heart Failure Prediction veri seti")
 st.warning("Bu uygulama eğitim amaçlıdır, **tıbbi teşhis aracı değildir**.", icon="⚠️")
 
@@ -181,7 +181,7 @@ patient = pd.DataFrame([{
 for col in ZERO_AS_MISSING:  # eğitimdeki gibi: 0 -> eksik değer
     patient[col] = patient[col].replace(0, np.nan)
 
-# --- Tahmin ---
+# --- Sınıflandırma ---
 prob = float(model.predict_proba(patient)[0, 1])
 pred = int(prob >= 0.5)
 
@@ -193,13 +193,14 @@ with r1:
         st.error(f"### 🔴 Kalp hastalığı riski YÜKSEK\nOlasılık: **%{100 * prob:.1f}**")
     else:
         st.success(f"### 🟢 Kalp hastalığı riski DÜŞÜK\nOlasılık: **%{100 * prob:.1f}**")
+    st.markdown(f"**Atanan sınıf:** {'Hasta (1)' if pred == 1 else 'Sağlıklı (0)'}")
     st.progress(prob, text=f"Hastalık olasılığı: %{100 * prob:.1f}")
 
     true_label = st.session_state.get("true_label")
     if true_label is not None:
         gercek = "Hasta" if true_label == 1 else "Sağlıklı"
         if true_label == pred:
-            st.info(f"✅ Bu hasta veri setinde gerçekten **{gercek}**. Model doğru tahmin etti.")
+            st.info(f"✅ Bu hasta veri setinde gerçekten **{gercek}**. Model doğru sınıflandırdı.")
         else:
             st.info(f"❌ Bu hasta veri setinde aslında **{gercek}**. Model yanıldı.")
 
@@ -207,7 +208,7 @@ with r2:
     n_trees = len(model.named_steps["model"].estimators_)
     st.markdown(
         f"**Nasıl karar verildi?** Ormandaki **{n_trees} ağacın** her biri bu hasta için "
-        "ayrı bir tahmin yaptı. Ağaçların tahminlerinin ortalaması "
+        "ayrı bir oy verdi. Ağaçların oylarının ortalaması "
         f"**%{100 * prob:.0f}** *hasta* yönünde. Bu oran %50'nin üzerindeyse sonuç "
         "**yüksek risk** olarak gösterilir."
     )

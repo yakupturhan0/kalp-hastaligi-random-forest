@@ -33,18 +33,20 @@ Tamamlanan maddeler işaretlenmiştir (`[x]`).
 
 ## Hafta 3 — İyileştirme ve Değerlendirme
 
-- [ ] `GridSearchCV` + 5 katlı çapraz doğrulama ile hiperparametre ayarı (`python src/train.py --tune`)
+- [x] `GridSearchCV` + 5 katlı çapraz doğrulama ile hiperparametre ayarı (`python src/train.py --tune`)
 - [x] Metrikler: accuracy, precision, **recall**, F1, ROC-AUC
 - [x] Karmaşıklık matrisi ve ROC eğrisi
 - [x] Özellik önem (feature importance) grafiği
 - [x] Ağaç sayısı – doğruluk ilişkisi grafiği
 - [x] Modelin `models/` klasörüne kaydedilmesi (`joblib`)
 - [x] README'deki sonuç tablosunun doldurulması
-- [ ] Ayar öncesi / sonrası karşılaştırmanın README'ye eklenmesi
+- [x] Ayar öncesi / sonrası karşılaştırmanın README'ye eklenmesi
+
+- [x] `notebooks/02_model.ipynb`: sınıflandırma raporu, karmaşıklık matrisi, ROC ve test değerlendirmesi
 
 ## Hafta 4 — Uygulama ve Teslim
 
-- [x] `app/app.py`: Streamlit ile tahmin arayüzü (elle giriş, rastgele hasta, gerçek hasta testi)
+- [x] `app/app.py`: Streamlit ile sınıflandırma arayüzü (elle giriş, rastgele hasta, gerçek hasta testi)
 - [x] README'nin güncellenmesi (sonuçlar, grafikler, uygulama)
 - [x] Kod içi açıklama (yorum) satırları
 - [ ] Sunum hazırlığı
